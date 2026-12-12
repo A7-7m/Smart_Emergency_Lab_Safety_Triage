@@ -1,0 +1,61 @@
+=================================================================
+SMART EMERGENCY & LAB SAFETY TRIAGE SYSTEM - QUERIES & SWRL RULES
+Course: CF321 - Fundamentals of AI (Knowledge Representation & Reasoning)
+=================================================================
+
+1. SWRL RULES (Included inside lab_safety_ontology.owl)
+-----------------------------------------------------------------
+Rule 1 (Electrical Hazard in Occupied Location -> Urgent Escalation):
+Incident(?i) ^ hasHazardType(?i, ?h) ^ ElectricalHazard(?h) ^ occursIn(?i, ?loc) ^ isOccupied(?loc, true)
+-> assignedToTeam(?i, ElectricalSafetyTeam) ^ triggersAction(?i, ImmediateEvacuationAction) ^ severityLevel(?i, 3)
+
+Rule 2 (Equipment Malfunction in Network Lab -> Network Ops & Isolation):
+Incident(?i) ^ hasHazardType(?i, ?h) ^ EquipmentMalfunction(?h) ^ occursIn(?i, ?loc) ^ NetworkLab(?loc)
+-> assignedToTeam(?i, NetworkOpsTeam) ^ triggersAction(?i, DeviceIsolationAction) ^ severityLevel(?i, 2)
+
+Rule 3 (Equipment Malfunction in Unoccupied Computer Lab -> Lab Maintenance):
+Incident(?i) ^ hasHazardType(?i, ?h) ^ EquipmentMalfunction(?h) ^ occursIn(?i, ?loc) ^ ComputerLab(?loc) ^ isOccupied(?loc, false)
+-> assignedToTeam(?i, LabMaintenanceTeam) ^ triggersAction(?i, StandardMaintenanceAction) ^ severityLevel(?i, 2)
+
+Rule 4 (Access Issue in Occupied Lecture Hall -> Campus Security):
+Incident(?i) ^ hasHazardType(?i, ?h) ^ AccessIssue(?h) ^ occursIn(?i, ?loc) ^ LectureHall(?loc) ^ isOccupied(?loc, true)
+-> assignedToTeam(?i, CampusSecurityTeam) ^ triggersAction(?i, DoorUnlockAssistanceAction) ^ severityLevel(?i, 3)
+
+=================================================================
+2. DL QUERIES (Run in Protégé DL Query Tab after Reasoner Start)
+-----------------------------------------------------------------
+Query A - Find all inferred Urgent Incidents (OWL Defined Class):
+UrgentIncident
+Expected Result: Inc_03
+
+Query B - Find all Incidents assigned to ElectricalSafetyTeam:
+Incident and (assignedToTeam value ElectricalSafetyTeam)
+Expected Result: Inc_03
+
+Query C - Find all Incidents requiring ImmediateEvacuationAction:
+Incident and (triggersAction value ImmediateEvacuationAction)
+Expected Result: Inc_03
+
+Query D - Find all Incidents assigned to LabMaintenanceTeam:
+Incident and (assignedToTeam value LabMaintenanceTeam)
+Expected Result: Inc_01
+
+=================================================================
+3. SPARQL QUERIES (Run in Protégé SPARQL Query Tab)
+-----------------------------------------------------------------
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX safety: <http://www.innovation.edu.eg/ontologies/cf321/lab-safety#>
+
+SELECT ?incident ?location ?occupied ?team ?action ?severity
+WHERE {
+  ?incident rdf:type safety:Incident .
+  ?incident safety:occursIn ?location .
+  ?location safety:isOccupied ?occupied .
+  OPTIONAL { ?incident safety:assignedToTeam ?team . }
+  OPTIONAL { ?incident safety:triggersAction ?action . }
+  OPTIONAL { ?incident safety:severityLevel ?severity . }
+}
+ORDER BY ?incident

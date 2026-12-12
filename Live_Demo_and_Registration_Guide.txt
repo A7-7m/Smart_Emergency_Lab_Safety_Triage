@@ -1,0 +1,17 @@
+=================================================================
+PROJECT REGISTRATION & LIVE DEMO CHEAT SHEET
+=================================================================
+
+1. PROJECT TITLE (For Registration Form):
+Smart Emergency & Lab Safety Triage System
+
+2. SHORT DESCRIPTION OF WHAT THE REASONER INFERS (For Registration Form):
+The system models campus labs, lecture halls, occupancy status, and safety hazards in an OWL ontology. Using OWL class restrictions and SWRL rules, the reasoner automatically infers incident urgency (UrgentIncident), assigns the responsible response team (ElectricalSafetyTeam, NetworkOpsTeam, LabMaintenanceTeam, or CampusSecurityTeam), determines the severity level, and triggers an immediate action plan (e.g., ImmediateEvacuationAction or DeviceIsolationAction).
+
+3. LIVE DEMO SCRIPT (Week 13 Discussion):
+- Step 1: Open `lab_safety_ontology.owl` in Protégé and start the Pellet reasoner.
+- Step 2: Select `Inc_01` (ComputerLab, unoccupied, EquipmentMalfunction) and show that the reasoner inferred `LabMaintenanceTeam`, `StandardMaintenanceAction`, and `severityLevel = 2`.
+- Step 3: Run DL Query `UrgentIncident` to show `Inc_03` is inferred as an UrgentIncident.
+- Step 4 (Fact Mutation): Change `Lab_CS_101` `isOccupied` from `false` to `true` and change `Inc_01` `hasHazardType` to `ElectricalSpark_Hazard`.
+- Step 5: Click `Reasoner -> Synchronize reasoner` and show `Inc_01` immediately updates to `UrgentIncident`, `ElectricalSafetyTeam`, `ImmediateEvacuationAction`, and `severityLevel = 3`.
+- Step 6: Show the exact same live mutation in the Flask Web App (`http://127.0.0.1:5000`).

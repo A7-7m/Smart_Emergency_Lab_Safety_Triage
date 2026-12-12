@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Emergency & Lab Safety Triage System</title>
+    <style>
+        :root {
+            --bg: #0b0f19;
+            --card: #131a2a;
+            --border: #1e293b;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --urgent: #ef4444;
+            --medium: #f59e0b;
+            --low: #10b981;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 24px; }
+        .container { max-width: 1150px; margin: 0 auto; }
+        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; }
+        h1 { margin: 0; font-size: 1.5rem; background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .badge { background: #1e293b; color: var(--accent); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+        .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+        h2 { margin-top: 0; font-size: 1.1rem; color: #e2e8f0; }
+        label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 4px; }
+        input, select, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 0.9rem; }
+        button { background: linear-gradient(90deg, #0284c7, #4f46e5); border: none; font-weight: 600; cursor: pointer; margin-top: 14px; }
+        button:hover { opacity: 0.92; }
+        .loc-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+        .loc-row:last-child { border-bottom: none; }
+        .toggle-btn { width: auto; padding: 6px 12px; margin: 0; font-size: 0.8rem; }
+        .occ-true { background: #991b1b; }
+        .occ-false { background: #065f46; }
+        .incident-card { border: 1px solid var(--border); background: #0f172a; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+        .inc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .sev-3 { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid var(--urgent); padding: 3px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; }
+        .sev-2 { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid var(--medium); padding: 3px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; }
+        .sev-1 { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid var(--low); padding: 3px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; }
+        .meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+        .meta strong { color: var(--text); }
+        .rule-box { margin-top: 10px; padding: 8px 10px; background: rgba(56,189,248,0.08); border-left: 3px solid var(--accent); font-size: 0.8rem; color: #bae6fd; }
+        .quick-mutate { margin-top: 8px; display: flex; gap: 8px; }
+        .quick-mutate button { margin-top: 0; padding: 6px 10px; font-size: 0.78rem; background: #1e293b; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div>
+            <h1>Smart Emergency & Lab Safety Triage System</h1>
+            <small style="color: var(--muted);">OWL Ontology + SWRL Reasoner Automated Triage (CF321 AI Project 2)</small>
+        </div>
+        <span class="badge">OWL / SWRL Reasoner Active</span>
+    </header>
+
+    <div class="grid">
+        <div>
+            <div class="card" style="margin-bottom: 20px;">
+                <h2>1. Submit New Incident</h2>
+                <label>Incident Description</label>
+                <input type="text" id="incTitle" placeholder="e.g., Electrical spark on bench 4">
+                <label>Location</label>
+                <select id="incLoc">
+                    <option value="Lab_CS_101">Lab_CS_101 (ComputerLab)</option>
+                    <option value="Lab_Net_202">Lab_Net_202 (NetworkLab)</option>
+                    <option value="Hall_A_03">Hall_A_03 (LectureHall)</option>
+                </select>
+                <label>Hazard Type</label>
+                <select id="incHazard">
+                    <option value="EquipmentMalfunction">EquipmentMalfunction</option>
+                    <option value="ElectricalHazard">ElectricalHazard</option>
+                    <option value="AccessIssue">AccessIssue</option>
+                </select>
+                <button onclick="submitIncident()">Submit & Run Reasoner</button>
+            </div>
+
+            <div class="card">
+                <h2>2. Live Fact Control (Occupancy)</h2>
+                <p style="font-size: 0.82rem; color: var(--muted); margin-top: 0;">
+                    Toggle <code>isOccupied</code> to see the Reasoner dynamically update triage classifications:
+                </p>
+                <div id="locationsList"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>3. Reasoner Inferred Triage Queue</h2>
+            <div id="incidentsList"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function refreshData() {
+    const res = await fetch('/api/incidents');
+    const data = await res.json();
+    renderLocations(data.locations);
+    renderIncidents(data.incidents);
+}
+
+function renderLocations(locations) {
+    const container = document.getElementById('locationsList');
+    container.innerHTML = '';
+    for (const [id, loc] of Object.entries(locations)) {
+        const div = document.createElement('div');
+        div.className = 'loc-row';
+        div.innerHTML = `
+            <div>
+                <strong>${id}</strong><br>
+                <small style="color: var(--muted);">${loc.type} | isOccupied: <b>${loc.isOccupied}</b></small>
+            </div>
+            <button class="toggle-btn ${loc.isOccupied ? 'occ-true' : 'occ-false'}"
+                onclick="toggleOccupancy('${id}', ${!loc.isOccupied})">
+                Set ${!loc.isOccupied}
+            </button>
+        `;
+        container.appendChild(div);
+    }
+}
+
+function renderIncidents(incidents) {
+    const container = document.getElementById('incidentsList');
+    container.innerHTML = '';
+    incidents.forEach(inc => {
+        const div = document.createElement('div');
+        div.className = 'incident-card';
+        div.innerHTML = `
+            <div class="inc-header">
+                <strong>${inc.id}: ${inc.title}</strong>
+                <span class="sev-${inc.severityLevel}">Severity Level ${inc.severityLevel}</span>
+            </div>
+            <div class="meta">
+                <div>Location: <strong>${inc.location} (${inc.location_type})</strong></div>
+                <div>Occupied: <strong>${inc.isOccupied}</strong></div>
+                <div>Hazard Type: <strong>${inc.hazard}</strong></div>
+                <div>Inferred Class: <strong>${inc.inferred_class}</strong></div>
+                <div>Assigned Team: <strong>${inc.assignedToTeam}</strong></div>
+                <div>Action Plan: <strong>${inc.triggersAction}</strong></div>
+            </div>
+            <div class="rule-box">${inc.rule_fired}</div>
+            <div class="quick-mutate">
+                <button onclick="changeHazard('${inc.id}', 'ElectricalHazard')">Mutate -> ElectricalHazard</button>
+                <button onclick="changeHazard('${inc.id}', 'EquipmentMalfunction')">Mutate -> EquipmentMalfunction</button>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+}
+
+async function submitIncident() {
+    const title = document.getElementById('incTitle').value || 'New Reported Issue';
+    const location = document.getElementById('incLoc').value;
+    const hazard = document.getElementById('incHazard').value;
+    await fetch('/api/incidents', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({title, location, hazard})
+    });
+    document.getElementById('incTitle').value = '';
+    refreshData();
+}
+
+async function toggleOccupancy(location, isOccupied) {
+    await fetch('/api/mutate_fact', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({location, isOccupied})
+    });
+    refreshData();
+}
+
+async function changeHazard(incident_id, hazard) {
+    await fetch('/api/mutate_fact', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({incident_id, hazard})
+    });
+    refreshData();
+}
+
+refreshData();
+</script>
+</body>
+</html>

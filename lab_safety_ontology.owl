@@ -1,0 +1,592 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://www.innovation.edu.eg/ontologies/cf321/lab-safety#"
+     xml:base="http://www.innovation.edu.eg/ontologies/cf321/lab-safety"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:xml="http://www.w3.org/XML/1998/namespace"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+     xmlns:swrl="http://www.w3.org/2003/11/swrl#"
+     xmlns:swrlb="http://www.w3.org/2003/11/swrlb#">
+    <owl:Ontology rdf:about="http://www.innovation.edu.eg/ontologies/cf321/lab-safety">
+        <rdfs:comment xml:lang="en">Smart Emergency &amp; Lab Safety Triage System Ontology - CF321 Fundamentals of AI Project 2</rdfs:comment>
+    </owl:Ontology>
+
+    <!-- Object Properties -->
+    <owl:ObjectProperty rdf:about="#occursIn">
+        <rdfs:domain rdf:resource="#Incident"/>
+        <rdfs:range rdf:resource="#Location"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasHazardType">
+        <rdfs:domain rdf:resource="#Incident"/>
+        <rdfs:range rdf:resource="#HazardType"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#assignedToTeam">
+        <rdfs:domain rdf:resource="#Incident"/>
+        <rdfs:range rdf:resource="#ResponseTeam"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#triggersAction">
+        <rdfs:domain rdf:resource="#Incident"/>
+        <rdfs:range rdf:resource="#ActionPlan"/>
+    </owl:ObjectProperty>
+
+    <!-- Data Properties -->
+    <owl:DatatypeProperty rdf:about="#isOccupied">
+        <rdfs:domain rdf:resource="#Location"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#severityLevel">
+        <rdfs:domain rdf:resource="#Incident"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#incidentDescription">
+        <rdfs:domain rdf:resource="#Incident"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <!-- Classes -->
+    <owl:Class rdf:about="#Incident"/>
+
+    <!-- Defined Class: UrgentIncident -->
+    <owl:Class rdf:about="#UrgentIncident">
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:intersectionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="#Incident"/>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="#hasHazardType"/>
+                        <owl:someValuesFrom rdf:resource="#ElectricalHazard"/>
+                    </owl:Restriction>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="#occursIn"/>
+                        <owl:someValuesFrom>
+                            <owl:Class>
+                                <owl:intersectionOf rdf:parseType="Collection">
+                                    <rdf:Description rdf:about="#Location"/>
+                                    <owl:Restriction>
+                                        <owl:onProperty rdf:resource="#isOccupied"/>
+                                        <owl:hasValue rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</owl:hasValue>
+                                    </owl:Restriction>
+                                </owl:intersectionOf>
+                            </owl:Class>
+                        </owl:someValuesFrom>
+                    </owl:Restriction>
+                </owl:intersectionOf>
+            </owl:Class>
+        </owl:equivalentClass>
+        <rdfs:subClassOf rdf:resource="#Incident"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="#Location"/>
+    <owl:Class rdf:about="#Lab">
+        <rdfs:subClassOf rdf:resource="#Location"/>
+    </owl:Class>
+    <owl:Class rdf:about="#ComputerLab">
+        <rdfs:subClassOf rdf:resource="#Lab"/>
+    </owl:Class>
+    <owl:Class rdf:about="#NetworkLab">
+        <rdfs:subClassOf rdf:resource="#Lab"/>
+    </owl:Class>
+    <owl:Class rdf:about="#LectureHall">
+        <rdfs:subClassOf rdf:resource="#Location"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="#HazardType"/>
+    <owl:Class rdf:about="#ElectricalHazard">
+        <rdfs:subClassOf rdf:resource="#HazardType"/>
+    </owl:Class>
+    <owl:Class rdf:about="#EquipmentMalfunction">
+        <rdfs:subClassOf rdf:resource="#HazardType"/>
+    </owl:Class>
+    <owl:Class rdf:about="#AccessIssue">
+        <rdfs:subClassOf rdf:resource="#HazardType"/>
+    </owl:Class>
+    <owl:Class rdf:about="#LeakOrSafetyHazard">
+        <rdfs:subClassOf rdf:resource="#HazardType"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="#ResponseTeam"/>
+    <owl:Class rdf:about="#ActionPlan"/>
+
+    <!-- Named Individuals: Response Teams -->
+    <owl:NamedIndividual rdf:about="#ElectricalSafetyTeam">
+        <rdf:type rdf:resource="#ResponseTeam"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#NetworkOpsTeam">
+        <rdf:type rdf:resource="#ResponseTeam"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#LabMaintenanceTeam">
+        <rdf:type rdf:resource="#ResponseTeam"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#CampusSecurityTeam">
+        <rdf:type rdf:resource="#ResponseTeam"/>
+    </owl:NamedIndividual>
+
+    <!-- Named Individuals: Action Plans -->
+    <owl:NamedIndividual rdf:about="#ImmediateEvacuationAction">
+        <rdf:type rdf:resource="#ActionPlan"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#DeviceIsolationAction">
+        <rdf:type rdf:resource="#ActionPlan"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#StandardMaintenanceAction">
+        <rdf:type rdf:resource="#ActionPlan"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#DoorUnlockAssistanceAction">
+        <rdf:type rdf:resource="#ActionPlan"/>
+    </owl:NamedIndividual>
+
+    <!-- Named Individuals: Hazard Instances -->
+    <owl:NamedIndividual rdf:about="#ElectricalSpark_Hazard">
+        <rdf:type rdf:resource="#ElectricalHazard"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#PC_Failure_Hazard">
+        <rdf:type rdf:resource="#EquipmentMalfunction"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#Switch_Failure_Hazard">
+        <rdf:type rdf:resource="#EquipmentMalfunction"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#LockedDoor_Hazard">
+        <rdf:type rdf:resource="#AccessIssue"/>
+    </owl:NamedIndividual>
+
+    <!-- Named Individuals: Locations -->
+    <owl:NamedIndividual rdf:about="#Lab_CS_101">
+        <rdf:type rdf:resource="#ComputerLab"/>
+        <isOccupied rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isOccupied>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#Lab_Net_202">
+        <rdf:type rdf:resource="#NetworkLab"/>
+        <isOccupied rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isOccupied>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#Hall_A_03">
+        <rdf:type rdf:resource="#LectureHall"/>
+        <isOccupied rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isOccupied>
+    </owl:NamedIndividual>
+
+    <!-- Named Individuals: Sample Incidents -->
+    <owl:NamedIndividual rdf:about="#Inc_01">
+        <rdf:type rdf:resource="#Incident"/>
+        <occursIn rdf:resource="#Lab_CS_101"/>
+        <hasHazardType rdf:resource="#PC_Failure_Hazard"/>
+        <incidentDescription rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Workstation #12 not booting in Computer Lab 101</incidentDescription>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Inc_02">
+        <rdf:type rdf:resource="#Incident"/>
+        <occursIn rdf:resource="#Lab_Net_202"/>
+        <hasHazardType rdf:resource="#Switch_Failure_Hazard"/>
+        <incidentDescription rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Core rack switch overheating in Network Lab 202</incidentDescription>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Inc_03">
+        <rdf:type rdf:resource="#Incident"/>
+        <occursIn rdf:resource="#Hall_A_03"/>
+        <hasHazardType rdf:resource="#ElectricalSpark_Hazard"/>
+        <incidentDescription rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Electrical spark near projector outlet during lecture</incidentDescription>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Inc_04">
+        <rdf:type rdf:resource="#Incident"/>
+        <occursIn rdf:resource="#Hall_A_03"/>
+        <hasHazardType rdf:resource="#LockedDoor_Hazard"/>
+        <incidentDescription rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Exit door jammed while students inside Hall A03</incidentDescription>
+    </owl:NamedIndividual>
+
+    <!-- SWRL Rules -->
+    <swrl:Variable rdf:about="#i"/>
+    <swrl:Variable rdf:about="#loc"/>
+    <swrl:Variable rdf:about="#h"/>
+
+    <!-- Rule 1: ElectricalHazard in Occupied Location -> ElectricalSafetyTeam + ImmediateEvacuationAction + severity 3 -->
+    <swrl:Imp>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                    <swrl:ClassAtom>
+                        <swrl:classPredicate rdf:resource="#Incident"/>
+                        <swrl:argument1 rdf:resource="#i"/>
+                    </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                    <swrl:AtomList>
+                        <rdf:first>
+                            <swrl:IndividualPropertyAtom>
+                                <swrl:propertyPredicate rdf:resource="#hasHazardType"/>
+                                <swrl:argument1 rdf:resource="#i"/>
+                                <swrl:argument2 rdf:resource="#h"/>
+                            </swrl:IndividualPropertyAtom>
+                        </rdf:first>
+                        <rdf:rest>
+                            <swrl:AtomList>
+                                <rdf:first>
+                                    <swrl:ClassAtom>
+                                        <swrl:classPredicate rdf:resource="#ElectricalHazard"/>
+                                        <swrl:argument1 rdf:resource="#h"/>
+                                    </swrl:ClassAtom>
+                                </rdf:first>
+                                <rdf:rest>
+                                    <swrl:AtomList>
+                                        <rdf:first>
+                                            <swrl:IndividualPropertyAtom>
+                                                <swrl:propertyPredicate rdf:resource="#occursIn"/>
+                                                <swrl:argument1 rdf:resource="#i"/>
+                                                <swrl:argument2 rdf:resource="#loc"/>
+                                            </swrl:IndividualPropertyAtom>
+                                        </rdf:first>
+                                        <rdf:rest>
+                                            <swrl:AtomList>
+                                                <rdf:first>
+                                                    <swrl:DatavaluedPropertyAtom>
+                                                        <swrl:propertyPredicate rdf:resource="#isOccupied"/>
+                                                        <swrl:argument1 rdf:resource="#loc"/>
+                                                        <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</swrl:argument2>
+                                                    </swrl:DatavaluedPropertyAtom>
+                                                </rdf:first>
+                                                <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                            </swrl:AtomList>
+                                        </rdf:rest>
+                                    </swrl:AtomList>
+                                </rdf:rest>
+                            </swrl:AtomList>
+                        </rdf:rest>
+                    </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="#assignedToTeam"/>
+                        <swrl:argument1 rdf:resource="#i"/>
+                        <swrl:argument2 rdf:resource="#ElectricalSafetyTeam"/>
+                    </swrl:IndividualPropertyAtom>
+                </rdf:first>
+                <rdf:rest>
+                    <swrl:AtomList>
+                        <rdf:first>
+                            <swrl:IndividualPropertyAtom>
+                                <swrl:propertyPredicate rdf:resource="#triggersAction"/>
+                                <swrl:argument1 rdf:resource="#i"/>
+                                <swrl:argument2 rdf:resource="#ImmediateEvacuationAction"/>
+                            </swrl:IndividualPropertyAtom>
+                        </rdf:first>
+                        <rdf:rest>
+                            <swrl:AtomList>
+                                <rdf:first>
+                                    <swrl:DatavaluedPropertyAtom>
+                                        <swrl:propertyPredicate rdf:resource="#severityLevel"/>
+                                        <swrl:argument1 rdf:resource="#i"/>
+                                        <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</swrl:argument2>
+                                    </swrl:DatavaluedPropertyAtom>
+                                </rdf:first>
+                                <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                            </swrl:AtomList>
+                        </rdf:rest>
+                    </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+
+    <!-- Rule 2: EquipmentMalfunction in NetworkLab -> NetworkOpsTeam + DeviceIsolationAction + severity 2 -->
+    <swrl:Imp>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                    <swrl:ClassAtom>
+                        <swrl:classPredicate rdf:resource="#Incident"/>
+                        <swrl:argument1 rdf:resource="#i"/>
+                    </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                    <swrl:AtomList>
+                        <rdf:first>
+                            <swrl:IndividualPropertyAtom>
+                                <swrl:propertyPredicate rdf:resource="#hasHazardType"/>
+                                <swrl:argument1 rdf:resource="#i"/>
+                                <swrl:argument2 rdf:resource="#h"/>
+                            </swrl:IndividualPropertyAtom>
+                        </rdf:first>
+                        <rdf:rest>
+                            <swrl:AtomList>
+                                <rdf:first>
+                                    <swrl:ClassAtom>
+                                        <swrl:classPredicate rdf:resource="#EquipmentMalfunction"/>
+                                        <swrl:argument1 rdf:resource="#h"/>
+                                    </swrl:ClassAtom>
+                                </rdf:first>
+                                <rdf:rest>
+                                    <swrl:AtomList>
+                                        <rdf:first>
+                                            <swrl:IndividualPropertyAtom>
+                                                <swrl:propertyPredicate rdf:resource="#occursIn"/>
+                                                <swrl:argument1 rdf:resource="#i"/>
+                                                <swrl:argument2 rdf:resource="#loc"/>
+                                            </swrl:IndividualPropertyAtom>
+                                        </rdf:first>
+                                        <rdf:rest>
+                                            <swrl:AtomList>
+                                                <rdf:first>
+                                                    <swrl:ClassAtom>
+                                                        <swrl:classPredicate rdf:resource="#NetworkLab"/>
+                                                        <swrl:argument1 rdf:resource="#loc"/>
+                                                    </swrl:ClassAtom>
+                                                </rdf:first>
+                                                <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                            </swrl:AtomList>
+                                        </rdf:rest>
+                                    </swrl:AtomList>
+                                </rdf:rest>
+                            </swrl:AtomList>
+                        </rdf:rest>
+                    </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="#assignedToTeam"/>
+                        <swrl:argument1 rdf:resource="#i"/>
+                        <swrl:argument2 rdf:resource="#NetworkOpsTeam"/>
+                    </swrl:IndividualPropertyAtom>
+                </rdf:first>
+                <rdf:rest>
+                    <swrl:AtomList>
+                        <rdf:first>
+                            <swrl:IndividualPropertyAtom>
+                                <swrl:propertyPredicate rdf:resource="#triggersAction"/>
+                                <swrl:argument1 rdf:resource="#i"/>
+                                <swrl:argument2 rdf:resource="#DeviceIsolationAction"/>
+                            </swrl:IndividualPropertyAtom>
+                        </rdf:first>
+                        <rdf:rest>
+                            <swrl:AtomList>
+                                <rdf:first>
+                                    <swrl:DatavaluedPropertyAtom>
+                                        <swrl:propertyPredicate rdf:resource="#severityLevel"/>
+                                        <swrl:argument1 rdf:resource="#i"/>
+                                        <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</swrl:argument2>
+                                    </swrl:DatavaluedPropertyAtom>
+                                </rdf:first>
+                                <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                            </swrl:AtomList>
+                        </rdf:rest>
+                    </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+
+    <!-- Rule 3: EquipmentMalfunction in ComputerLab (unoccupied) -> LabMaintenanceTeam + StandardMaintenanceAction + severity 2 -->
+    <swrl:Imp>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                    <swrl:ClassAtom>
+                        <swrl:classPredicate rdf:resource="#Incident"/>
+                        <swrl:argument1 rdf:resource="#i"/>
+                    </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                    <swrl:AtomList>
+                        <rdf:first>
+                            <swrl:IndividualPropertyAtom>
+                                <swrl:propertyPredicate rdf:resource="#hasHazardType"/>
+                                <swrl:argument1 rdf:resource="#i"/>
+                                <swrl:argument2 rdf:resource="#h"/>
+                            </swrl:IndividualPropertyAtom>
+                        </rdf:first>
+                        <rdf:rest>
+                            <swrl:AtomList>
+                                <rdf:first>
+                                    <swrl:ClassAtom>
+                                        <swrl:classPredicate rdf:resource="#EquipmentMalfunction"/>
+                                        <swrl:argument1 rdf:resource="#h"/>
+                                    </swrl:ClassAtom>
+                                </rdf:first>
+                                <rdf:rest>
+                                    <swrl:AtomList>
+                                        <rdf:first>
+                                            <swrl:IndividualPropertyAtom>
+                                                <swrl:propertyPredicate rdf:resource="#occursIn"/>
+                                                <swrl:argument1 rdf:resource="#i"/>
+                                                <swrl:argument2 rdf:resource="#loc"/>
+                                            </swrl:IndividualPropertyAtom>
+                                        </rdf:first>
+                                        <rdf:rest>
+                                            <swrl:AtomList>
+                                                <rdf:first>
+                                                    <swrl:ClassAtom>
+                                                        <swrl:classPredicate rdf:resource="#ComputerLab"/>
+                                                        <swrl:argument1 rdf:resource="#loc"/>
+                                                    </swrl:ClassAtom>
+                                                </rdf:first>
+                                                <rdf:rest>
+                                                    <swrl:AtomList>
+                                                        <rdf:first>
+                                                            <swrl:DatavaluedPropertyAtom>
+                                                                <swrl:propertyPredicate rdf:resource="#isOccupied"/>
+                                                                <swrl:argument1 rdf:resource="#loc"/>
+                                                                <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</swrl:argument2>
+                                                            </swrl:DatavaluedPropertyAtom>
+                                                        </rdf:first>
+                                                        <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                                    </swrl:AtomList>
+                                                </rdf:rest>
+                                            </swrl:AtomList>
+                                        </rdf:rest>
+                                    </swrl:AtomList>
+                                </rdf:rest>
+                            </swrl:AtomList>
+                        </rdf:rest>
+                    </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="#assignedToTeam"/>
+                        <swrl:argument1 rdf:resource="#i"/>
+                        <swrl:argument2 rdf:resource="#LabMaintenanceTeam"/>
+                    </swrl:IndividualPropertyAtom>
+                </rdf:first>
+                <rdf:rest>
+                    <swrl:AtomList>
+                        <rdf:first>
+                            <swrl:IndividualPropertyAtom>
+                                <swrl:propertyPredicate rdf:resource="#triggersAction"/>
+                                <swrl:argument1 rdf:resource="#i"/>
+                                <swrl:argument2 rdf:resource="#StandardMaintenanceAction"/>
+                            </swrl:IndividualPropertyAtom>
+                        </rdf:first>
+                        <rdf:rest>
+                            <swrl:AtomList>
+                                <rdf:first>
+                                    <swrl:DatavaluedPropertyAtom>
+                                        <swrl:propertyPredicate rdf:resource="#severityLevel"/>
+                                        <swrl:argument1 rdf:resource="#i"/>
+                                        <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</swrl:argument2>
+                                    </swrl:DatavaluedPropertyAtom>
+                                </rdf:first>
+                                <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                            </swrl:AtomList>
+                        </rdf:rest>
+                    </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+
+    <!-- Rule 4: AccessIssue in Occupied LectureHall -> CampusSecurityTeam + DoorUnlockAssistanceAction + severity 3 -->
+    <swrl:Imp>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                    <swrl:ClassAtom>
+                        <swrl:classPredicate rdf:resource="#Incident"/>
+                        <swrl:argument1 rdf:resource="#i"/>
+                    </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                    <swrl:AtomList>
+                        <rdf:first>
+                            <swrl:IndividualPropertyAtom>
+                                <swrl:propertyPredicate rdf:resource="#hasHazardType"/>
+                                <swrl:argument1 rdf:resource="#i"/>
+                                <swrl:argument2 rdf:resource="#h"/>
+                            </swrl:IndividualPropertyAtom>
+                        </rdf:first>
+                        <rdf:rest>
+                            <swrl:AtomList>
+                                <rdf:first>
+                                    <swrl:ClassAtom>
+                                        <swrl:classPredicate rdf:resource="#AccessIssue"/>
+                                        <swrl:argument1 rdf:resource="#h"/>
+                                    </swrl:ClassAtom>
+                                </rdf:first>
+                                <rdf:rest>
+                                    <swrl:AtomList>
+                                        <rdf:first>
+                                            <swrl:IndividualPropertyAtom>
+                                                <swrl:propertyPredicate rdf:resource="#occursIn"/>
+                                                <swrl:argument1 rdf:resource="#i"/>
+                                                <swrl:argument2 rdf:resource="#loc"/>
+                                            </swrl:IndividualPropertyAtom>
+                                        </rdf:first>
+                                        <rdf:rest>
+                                            <swrl:AtomList>
+                                                <rdf:first>
+                                                    <swrl:ClassAtom>
+                                                        <swrl:classPredicate rdf:resource="#LectureHall"/>
+                                                        <swrl:argument1 rdf:resource="#loc"/>
+                                                    </swrl:ClassAtom>
+                                                </rdf:first>
+                                                <rdf:rest>
+                                                    <swrl:AtomList>
+                                                        <rdf:first>
+                                                            <swrl:DatavaluedPropertyAtom>
+                                                                <swrl:propertyPredicate rdf:resource="#isOccupied"/>
+                                                                <swrl:argument1 rdf:resource="#loc"/>
+                                                                <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</swrl:argument2>
+                                                            </swrl:DatavaluedPropertyAtom>
+                                                        </rdf:first>
+                                                        <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                                    </swrl:AtomList>
+                                                </rdf:rest>
+                                            </swrl:AtomList>
+                                        </rdf:rest>
+                                    </swrl:AtomList>
+                                </rdf:rest>
+                            </swrl:AtomList>
+                        </rdf:rest>
+                    </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="#assignedToTeam"/>
+                        <swrl:argument1 rdf:resource="#i"/>
+                        <swrl:argument2 rdf:resource="#CampusSecurityTeam"/>
+                    </swrl:IndividualPropertyAtom>
+                </rdf:first>
+                <rdf:rest>
+                    <swrl:AtomList>
+                        <rdf:first>
+                            <swrl:IndividualPropertyAtom>
+                                <swrl:propertyPredicate rdf:resource="#triggersAction"/>
+                                <swrl:argument1 rdf:resource="#i"/>
+                                <swrl:argument2 rdf:resource="#DoorUnlockAssistanceAction"/>
+                            </swrl:IndividualPropertyAtom>
+                        </rdf:first>
+                        <rdf:rest>
+                            <swrl:AtomList>
+                                <rdf:first>
+                                    <swrl:DatavaluedPropertyAtom>
+                                        <swrl:propertyPredicate rdf:resource="#severityLevel"/>
+                                        <swrl:argument1 rdf:resource="#i"/>
+                                        <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</swrl:argument2>
+                                    </swrl:DatavaluedPropertyAtom>
+                                </rdf:first>
+                                <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                            </swrl:AtomList>
+                        </rdf:rest>
+                    </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+</rdf:RDF>
